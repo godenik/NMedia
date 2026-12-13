@@ -1,6 +1,5 @@
 package ru.netology.nmedia.adapter
 
-import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.appcompat.widget.PopupMenu
@@ -12,11 +11,11 @@ import ru.netology.nmedia.R
 import ru.netology.nmedia.databinding.CardPostBinding
 import ru.netology.nmedia.dto.Post
 import ru.netology.nmedia.utils.formatCount
-import androidx.core.net.toUri
 
 interface PostListener {
     fun onLike(post: Post)
     fun onShare(post: Post)
+    fun onVideo(post: Post)
     fun onView(post: Post)
     fun onRemove(post: Post)
     fun onEdit(post: Post)
@@ -51,17 +50,12 @@ class PostViewHolder(
             published.text = post.published
             content.text = post.content
             video.isVisible = post.video != null
-            val openVideo = {
-                post.video?.let { url ->
-                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-                    binding.root.context.startActivity(intent)
-                }
-            }
+
             video.setOnClickListener {
-                openVideo()
+                listener.onVideo(post)
             }
             videoPlay.setOnClickListener {
-                openVideo()
+                listener.onVideo(post)
             }
 
             view.text = post.views.formatCount()
@@ -74,13 +68,7 @@ class PostViewHolder(
             }
             share.setOnClickListener {
                 listener.onShare(post)
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, post.content)
-                }
-                val chooser =
-                    Intent.createChooser(intent, binding.root.context.getString(R.string.share))
-                binding.root.context.startActivity(chooser)
+
             }
             view.setOnClickListener {
                 listener.onView(post)
