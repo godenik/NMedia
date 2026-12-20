@@ -1,44 +1,36 @@
-package ru.netology.nmedia.activity
+package ru.netology.nmedia.fragment
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.core.net.toUri
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import ru.netology.nmedia.R
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import ru.netology.nmedia.adapter.PostAdapter
 import ru.netology.nmedia.adapter.PostListener
-import ru.netology.nmedia.databinding.ActivityMainBinding
+import ru.netology.nmedia.databinding.FragmentFeedBinding
 import ru.netology.nmedia.dto.Post
 import ru.netology.nmedia.viewmodel.PostViewModel
+import kotlin.getValue
 
-class MainActivity : AppCompatActivity() {
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        val binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-        val viewModel: PostViewModel by viewModels()
-        val postContract = registerForActivityResult(NewPostContract) { result ->
-            if (result == null) {
-                viewModel.cancelEdit()
-                return@registerForActivityResult
-            }
-            viewModel.save(result)
-        }
-
+class FeedFragment : Fragment() {
+    val viewModel: PostViewModel by activityViewModels()
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
+        val binding = FragmentFeedBinding.inflate(inflater, container, false)
         val adapter = PostAdapter(
             object : PostListener {
+
+                override fun onPostClick(post: Post) {
+                    viewModel.selectPost(post)
+                    findNavController().navigate(R.id.action_feedFragment_to_postFragment)
+                }
+
                 override fun onLike(post: Post) {
                     viewModel.likeById(post.id)
                 }
@@ -56,8 +48,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 override fun onVideo(post: Post) {
-                    val videoUri =
-                        post.video ?: return
+                    val videoUri = post.video ?: return
 
                     val intent = Intent(Intent.ACTION_VIEW, videoUri.toUri())
                     startActivity(intent)
@@ -73,21 +64,22 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onEdit(post: Post) {
                     viewModel.edit(post)
-                    postContract.launch(post.content)
+                    findNavController().navigate(R.id.action_feedFragment_to_newPostFragment)
                 }
-            }
+            }, maxLines = 5
         )
 
         binding.list.adapter = adapter
 
-        viewModel.data.observe(this) { posts ->
+        viewModel.data.observe(viewLifecycleOwner) { posts ->
             adapter.submitList(posts)
         }
 
         binding.add.setOnClickListener {
-            postContract.launch(null)
+            findNavController().navigate(R.id.action_feedFragment_to_newPostFragment)
         }
+
+        return binding.root
     }
+
 }
-
-

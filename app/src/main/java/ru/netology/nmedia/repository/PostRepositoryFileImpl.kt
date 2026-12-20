@@ -83,7 +83,8 @@ class PostRepositoryFileImpl(
         } else {
             posts = posts.map {
                 if (it.id == post.id) {
-                    it.copy(content = post.content)
+                    it.copy(content = post.content,
+                    video = post.video)
                 } else {
                     it
                 }

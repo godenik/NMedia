@@ -19,4 +19,6 @@
     <string name="description_post_save">Save</string>
     <string name="chooser_share_post">Sharing content</string>
     <string name="description_post_video">Open video</string>
+    <string name="EditText_accessibility_label2">"Enter post text "</string>
+    <string name="EditText_accessibility_abel">"Enter post text "</string>
 </resources>

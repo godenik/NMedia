@@ -13,6 +13,7 @@ import ru.netology.nmedia.dto.Post
 import ru.netology.nmedia.utils.formatCount
 
 interface PostListener {
+    fun onPostClick(post: Post)
     fun onLike(post: Post)
     fun onShare(post: Post)
     fun onVideo(post: Post)
@@ -23,13 +24,14 @@ interface PostListener {
 
 
 class PostAdapter(
-    private val listener: PostListener
+    private val listener: PostListener,
+    private val maxLines: Int = Int.MAX_VALUE
 ) : ListAdapter<Post, PostViewHolder>(PostDiffItemCallBack()) {
     override fun onCreateViewHolder(
         parent: ViewGroup, viewType: Int
     ): PostViewHolder = PostViewHolder(
         CardPostBinding.inflate(LayoutInflater.from(parent.context), parent, false),
-        listener
+        listener, maxLines
     )
 
     override fun onBindViewHolder(
@@ -42,13 +44,21 @@ class PostAdapter(
 
 class PostViewHolder(
     private val binding: CardPostBinding,
-    private val listener: PostListener
+    private val listener: PostListener,
+    private val maxLines: Int
 ) : RecyclerView.ViewHolder(binding.root) {
     fun bind(post: Post) {
         with(binding) {
+            card.setOnClickListener {
+                listener.onPostClick(post)
+            }
+
             author.text = post.author
             published.text = post.published
             content.text = post.content
+            content.maxLines = maxLines
+            content.ellipsize = android.text.TextUtils.TruncateAt.END
+
             video.isVisible = post.video != null
 
             video.setOnClickListener {

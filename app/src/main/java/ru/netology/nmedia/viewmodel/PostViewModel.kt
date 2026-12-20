@@ -15,6 +15,12 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
 
     val data: LiveData<List<Post>> = repository.getData()
 
+    val selectedPostId = MutableLiveData<Long?>()
+
+    fun selectPost(post: Post) {
+        selectedPostId.value = post.id
+    }
+
     fun likeById(id: Long) {
         repository.likeById(id)
     }
@@ -35,12 +41,30 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
 
     fun save(content: String) {
         val post = edited.value ?: emptyPost
-        val trimmed: String = content.trim()
-        if (trimmed != post.content) {
-            repository.save(post.copy(content = trimmed))
+        val trimmed = content.trim()
+        val video = extractVideoUrl(trimmed)
+
+        if (trimmed != post.content || video != post.video) {
+            repository.save(
+                post.copy(
+                    content = trimmed,
+                    video = video
+                )
+            )
         }
 
         edited.value = null
+    }
+
+    private fun extractVideoUrl(content: String): String? {
+        val regex = Regex(
+            """https?://(?:www\.)?rutube\.ru/\S+""",
+            RegexOption.IGNORE_CASE
+        )
+
+        return regex.find(content)
+            ?.value
+            ?.trimEnd('.', ',', '!', '?', ')', ']')
     }
 
     fun edit(post: Post) {
